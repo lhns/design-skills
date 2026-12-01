@@ -650,9 +650,13 @@ def by_lane(cfg, sel):
     return "\n\n".join(parts)
 
 
+def is_ready(cfg, n):
+    """In the Ready now list: a `next` node (owner gates are listed under "Waiting on the owner")."""
+    return n["state"] == "next" and not kind_of(cfg, n)["owner_gate"]
+
+
 def r_ready(cfg, nodes, today):
-    # owner-gate nodes are listed under "Waiting on the owner"
-    return by_lane(cfg, [n for n in nodes if n["state"] == "next" and not kind_of(cfg, n)["owner_gate"]])
+    return by_lane(cfg, [n for n in nodes if is_ready(cfg, n)])
 
 
 def r_running(cfg, nodes, today):
@@ -874,10 +878,8 @@ def stale_track_files(cfg):
     return sorted(p for p in d.glob("*.md") if p.stem not in cfg.tracks) if d.is_dir() else []
 
 
-def load_nodes(path):
-    """The node list: a bare list, or a mapping whose only key is `nodes`."""
-    with open(path, encoding="utf-8") as f:
-        data = yaml.safe_load(f)
+def nodes_from_data(data, path):
+    """The node list of parsed YAML: a bare list, or a mapping whose only key is `nodes`; else ValueError."""
     if isinstance(data, dict):
         extra = set(data) - {"nodes"}
         if extra:
@@ -886,6 +888,11 @@ def load_nodes(path):
     if not isinstance(data, list):
         raise ValueError(f"{path}: nodes must be a list (bare, or under a top-level 'nodes' key)")
     return data
+
+
+def load_nodes(path):
+    with open(path, encoding="utf-8") as f:
+        return nodes_from_data(yaml.safe_load(f), path)
 
 
 def _date_arg(s):
