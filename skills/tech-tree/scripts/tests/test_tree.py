@@ -1411,7 +1411,7 @@ class NeutralityTests(unittest.TestCase):
             cfg = tree_config.load(d / "tech-tree.yaml")
             names |= set(cfg.tracks) | set(cfg.kinds) | set(cfg.lanes) | {cfg.queue_lane}
         names.discard(None)
-        for script in ("tree_config.py", "build.py", "check.py", "history_gap.py", "validate_records.py", "transcript_digest.py"):
+        for script in ("tree_config.py", "build.py", "check.py", "tree.py", "history_gap.py", "validate_records.py", "transcript_digest.py"):
             text = (SCRIPTS / script).read_text(encoding="utf-8")
             # the history scripts' own "none" is a match bucket, not a lane
             for name in sorted(names - ({"none"} if script in ("history_gap.py", "validate_records.py") else set())):
